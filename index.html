@@ -656,7 +656,7 @@ const ctn=h('div','curtain',`<div class="ly"><svg viewBox="0 0 200 100" preserve
 const ly=ctn.querySelector('.ly'),lbl=ctn.querySelector('.ct');let anims=[],pending=null,swapRaf=0;
 /* one continuous motion: soft start, a slow glide while the screen is covered, soft finish */
 const EPS=.08,PF=t=>(EPS*t+t/2-Math.sin(4*Math.PI*t)/(8*Math.PI))/(EPS+.5);
-const EASE='linear('+Array.from({length:61},(_,i)=>PF(i/60).toFixed(4)).join(',')+')';
+const EL='linear('+Array.from({length:61},(_,i)=>PF(i/60).toFixed(4)).join(',')+')',EASE=CSS.supports('animation-timing-function',EL)?EL:'cubic-bezier(.45,0,.55,1)';
 const NAMES={cover:['','Coastal hiking in Sörmland'],brief:['','The brief'],system:['','How it works'],concepts:['','Four concepts'],explore:['Concept 1','Explorable coast'],films:['Concept 2','Route films'],today:['Concept 3','Today on the coast'],pick:['Concept 4','Pick your walk'],next:['','Next steps']};
 const show=i=>{slides.forEach((s,k)=>{s.classList.toggle('cur',k===i);s.classList.toggle('seen',k===i)});cur=i;mark()};
 const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&pending===null)return;if(pending!==null){anims.forEach(a=>a.finish())}
