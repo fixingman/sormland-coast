@@ -75,10 +75,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 #cover .r svg{height:min(68vh,570px,calc(100dvh - 240px));width:auto;max-width:100%}
 #cover .meta{position:absolute;left:var(--px);bottom:var(--s3);height:48px;display:flex;align-items:center;font-size:14px;color:var(--sl-60)}
 @media(max-width:800px){#cover{grid-template-columns:minmax(0,1fr)}#cover .r{display:none}}
-.hasbg{overflow:hidden}.hasbg>*:not(.cbg){position:relative;z-index:1}#cover>.meta{position:absolute}
+.hasbg{overflow-x:hidden}.hasbg>*:not(.cbg){position:relative;z-index:1}#cover>.meta{position:absolute}
 #next .cbg{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.45));mask-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.45))}
-.cbg{position:absolute;inset:-16px;pointer-events:none;opacity:0;animation:cbgin 3s .3s ease forwards;transform:translate3d(calc(var(--mx,0) * -14px),calc(var(--my,0) * -14px),0);transition:transform 1.4s cubic-bezier(.16,1,.3,1);will-change:transform;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%)}
-.cbg svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform;animation:cdrift 48s ease-in-out infinite alternate}
+.cbg{position:absolute;inset:0;pointer-events:none;opacity:0;animation:cbgin 3s .3s ease forwards;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%)}
+.cbg svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform;scale:1.04;translate:calc(var(--mx,0) * -14px) calc(var(--my,0) * -14px);transition:translate 1.4s cubic-bezier(.16,1,.3,1);animation:cdrift 48s ease-in-out infinite alternate}
 .cbg use{fill:none;stroke:var(--sl)}
 .cbg .c1{stroke-opacity:.16;stroke-width:1px}.cbg .c2{stroke-opacity:.26;stroke-width:1.2px}.cbg .c3{stroke-opacity:.32;stroke-width:1.2px}
 @keyframes cbgin{to{opacity:1}}
