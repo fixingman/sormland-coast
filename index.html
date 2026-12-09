@@ -34,13 +34,16 @@ p,li{margin:0;max-width:60ch;text-wrap:pretty}
 .deck{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--rb)}
 .deck::-webkit-scrollbar{display:none}
 .slide{contain:strict;position:absolute;top:0;left:200vw;width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);opacity:0;backface-visibility:hidden}
-.slide.cur,.slide.out{left:0}
-.slide.cur{z-index:2;opacity:1;transform:none}
-.slide.out{z-index:1}
-.slide.go{will-change:transform,opacity;transition:opacity .85s cubic-bezier(.22,1,.36,1),transform 1.15s cubic-bezier(.22,1,.36,1)}
-.slide.out.go{transition:opacity .6s cubic-bezier(.4,0,.2,1),transform 1s cubic-bezier(.4,0,.2,1)}
-.slide.from-f{opacity:0;transform:scale(1.035)}.slide.from-b{opacity:0;transform:scale(.965)}
-.slide.out.to-f{opacity:0;transform:scale(.97)}.slide.out.to-b{opacity:0;transform:scale(1.03)}
+.slide.cur{left:0;opacity:1;z-index:2}
+.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden;visibility:hidden}
+.curtain.on{visibility:visible}
+.curtain .ly{position:absolute;top:0;left:0;width:200vw;height:100%;will-change:transform;transform:translate3d(100vw,0,0)}
+.curtain .ly svg{width:100%;height:100%;display:block}
+.curtain .sl path{fill:var(--sl)}.curtain .rb path{fill:var(--rb)}
+.curtain.back svg{transform:scaleX(-1)}
+.curtain .ct{position:absolute;left:50%;top:50%;z-index:2;opacity:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap}
+.curtain .ct small{font-size:14px;font-weight:600;color:var(--sl)}
+.curtain .ct b{font-size:clamp(30px,4.4vw,60px);font-weight:800;line-height:1;color:var(--rp)}
 .in{max-width:1240px;margin:0 auto}
 .s-rb{background:var(--rb);color:var(--sl)}.s-ow{background:var(--md);color:var(--rb)}
 .head{margin-bottom:clamp(24px,4.5vh,40px)}
@@ -643,16 +646,26 @@ demo(document.getElementById('pick'),pk.el,[async c=>{const [t,wv]=COMBOS[ci++%C
 
 /* ---------- navigation: slides dissolve with a little depth ---------- */
 const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],cnt=document.getElementById('count'),tabs=document.getElementById('tabs'),CON=['explore','films','today','pick'];
-let cur=-1,busy=0;
-if(!reduce){slides.forEach(s=>{s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child').forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',(220+Math.min(k,8)*60)+'ms')})});document.documentElement.classList.add('rvready')}
+let cur=-1;
+if(!reduce){slides.forEach(s=>{s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child').forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',(160+Math.min(k,8)*60)+'ms')})});document.documentElement.classList.add('rvready')}
 const mark=()=>{const id=slides[cur].id;cnt.textContent=(cur+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===cur?'false':'true'));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
-const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur)return;const prev=cur,fw=i>prev;cur=i;const nx=slides[i],pv=slides[prev];
-if(instant||reduce||prev<0){slides.forEach(s=>s.classList.remove('cur','out','go','seen','from-f','from-b','to-f','to-b'));nx.classList.add('cur','seen');mark();return}
-clearTimeout(busy);slides.forEach(s=>{if(s!==nx&&s!==pv)s.classList.remove('cur','out','go','seen','from-f','from-b','to-f','to-b')});
-pv.classList.remove('cur','from-f','from-b');pv.classList.add('out','go',fw?'to-f':'to-b');
-nx.classList.remove('out','go','to-f','to-b','seen');nx.classList.add('cur',fw?'from-f':'from-b');nx.scrollTop=0;void nx.offsetWidth;
-nx.classList.add('go');requestAnimationFrame(()=>{nx.classList.remove('from-f','from-b');nx.classList.add('seen')});
-busy=setTimeout(()=>{pv.classList.remove('out','go','to-f','to-b','seen');nx.classList.remove('go')},1200);mark()};
+/* the curtain: a Rödbeta panel with curved edges, led by a sliver of Slott, carries the next slide's name across */
+const CP='M16 0C2 22 2 78 16 100H186C198 78 198 22 186 0Z';
+const ctn=h('div','curtain',`<div class="ly sl"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ly rb"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ct"><small></small><b></b></div>`);ctn.setAttribute('aria-hidden','true');document.body.appendChild(ctn);
+const lySl=ctn.querySelector('.sl'),lyRb=ctn.querySelector('.rb');let anims=[],pending=null,swapRaf=0;
+const NAMES={cover:['','Coastal hiking in Sörmland'],brief:['','The brief'],system:['','How it works'],concepts:['','Four concepts'],explore:['Concept 1','Explorable coast'],films:['Concept 2','Route films'],today:['Concept 3','Today on the coast'],pick:['Concept 4','Pick your walk'],next:['','Next steps']};
+const show=i=>{slides.forEach((s,k)=>{s.classList.toggle('cur',k===i);s.classList.toggle('seen',k===i)});cur=i;mark()};
+const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&!pending)return;if(pending){anims.forEach(a=>a.finish());}
+if(instant||reduce||cur<0){show(i);return}
+const fw=i>cur;const nm=NAMES[slides[i].id]||['',''];ctn.querySelector('small').textContent=nm[0];ctn.querySelector('b').textContent=nm[1];ctn.querySelector('small').style.display=nm[0]?'':'none';
+ctn.classList.toggle('back',!fw);ctn.classList.add('on');const vw=innerWidth;
+const X=fw?[100,-38,-62,-200]:[-200,-62,-38,100],EI='cubic-bezier(.65,0,.35,1)',EM='cubic-bezier(.33,0,.67,1)';
+const kf=[{transform:`translate3d(${X[0]}vw,0,0)`,easing:EI},{transform:`translate3d(${X[1]}vw,0,0)`,offset:.4,easing:EM},{transform:`translate3d(${X[2]}vw,0,0)`,offset:.6,easing:EI},{transform:`translate3d(${X[3]}vw,0,0)`}];
+const s=fw?1:-1,lk=[{opacity:0,transform:`translate(calc(-50% + ${36*s}px),-50%)`},{opacity:0,transform:`translate(calc(-50% + ${30*s}px),-50%)`,offset:.37},{opacity:1,transform:`translate(calc(-50% + ${8*s}px),-50%)`,offset:.45},{opacity:1,transform:`translate(calc(-50% - ${8*s}px),-50%)`,offset:.56},{opacity:0,transform:`translate(calc(-50% - ${24*s}px),-50%)`,offset:.63},{opacity:0,transform:`translate(calc(-50% - ${30*s}px),-50%)`}];
+const D=1500;anims=[lySl.animate(kf,{duration:D,fill:'both'}),lyRb.animate(kf,{duration:D,delay:90,fill:'both'}),ctn.querySelector('.ct').animate(lk,{duration:D,delay:90,fill:'both',easing:'linear'})];
+pending=i;let done=false;const swap=()=>{if(done)return;done=true;show(pending)};
+const chk=()=>{if(done)return;const m=new DOMMatrixReadOnly(getComputedStyle(lyRb).transform).m41;if(m<=-.18*vw&&m>=-.82*vw){swap();return}swapRaf=requestAnimationFrame(chk)};swapRaf=requestAnimationFrame(chk);
+anims[1].onfinish=()=>{swap();cancelAnimationFrame(swapRaf);pending=null;ctn.classList.remove('on');anims.forEach(a=>a.cancel())}};
 document.getElementById('prevb').addEventListener('click',()=>go(cur-1));document.getElementById('nextb').addEventListener('click',()=>go(cur+1));
 document.addEventListener('keydown',e=>{if(e.target.closest('button,input,a'))if(e.key===' '||e.key==='Enter')return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}if(e.key==='Home'){e.preventDefault();go(0)}if(e.key==='End'){e.preventDefault();go(slides.length-1)}});
 /* trackpad and wheel: one gesture, one slide */
