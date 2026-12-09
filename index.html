@@ -35,13 +35,13 @@ p,li{margin:0;max-width:60ch;text-wrap:pretty}
 .deck::-webkit-scrollbar{display:none}
 .slide{contain:strict;position:absolute;top:0;left:200vw;width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);opacity:0;backface-visibility:hidden}
 .slide.cur{left:0;opacity:1;z-index:2}
-.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden;visibility:hidden}
+.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden;visibility:hidden;contain:strict}
 .curtain.on{visibility:visible}
-.curtain .ly{position:absolute;top:0;left:0;width:200vw;height:100%;will-change:transform;transform:translate3d(100vw,0,0)}
-.curtain .ly svg{width:100%;height:100%;display:block}
-.curtain .sl path{fill:var(--sl)}.curtain .rb path{fill:var(--rb)}
+.curtain .ly{position:absolute;top:0;left:0;width:200vw;height:100%;will-change:transform;transform:translate3d(100vw,0,0);backface-visibility:hidden}
+.curtain .ly svg{width:100%;height:100%;display:block;shape-rendering:geometricPrecision}
+.curtain .p-sl{fill:var(--sl)}.curtain .p-rb{fill:var(--rb)}
 .curtain.back svg{transform:scaleX(-1)}
-.curtain .ct{position:absolute;left:50%;top:50%;z-index:2;opacity:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap}
+.curtain .ct{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;opacity:0;will-change:opacity;display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap;text-align:center}
 .curtain .ct small{font-size:15px;font-weight:600;color:var(--sl)}
 .curtain .ct b{font-size:clamp(30px,4.4vw,60px);font-weight:800;line-height:1;color:var(--rp)}
 .in{max-width:1240px;margin:0 auto}
@@ -651,22 +651,23 @@ let cur=-1;
 if(!reduce){slides.forEach(s=>{s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child').forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',(260+Math.min(k,8)*70)+'ms')})});document.documentElement.classList.add('rvready')}
 const mark=()=>{const id=slides[cur].id,nb=document.getElementById('nextb'),end=cur===slides.length-1;nb.textContent=end?'↺':'→';nb.setAttribute('aria-label',end?'Back to the start':'Next slide');nb.classList.toggle('reset',end);cnt.textContent=(cur+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===cur?'false':'true'));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
 /* the curtain: a Rödbeta panel with curved edges, led by a sliver of Slott, carries the next slide's name across */
-const CP='M16 0C2 22 2 78 16 100H186C198 78 198 22 186 0Z';
-const ctn=h('div','curtain',`<div class="ly sl"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ly rb"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ct"><small></small><b></b></div>`);ctn.setAttribute('aria-hidden','true');document.body.appendChild(ctn);
-const lySl=ctn.querySelector('.sl'),lyRb=ctn.querySelector('.rb');let anims=[],pending=null,swapRaf=0;
+const RBP='M20 0C6 22 6 78 20 100H186C198 78 198 22 186 0Z',SLP='M16 0C2 22 2 78 16 100H60V0Z';
+const ctn=h('div','curtain',`<div class="ly"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path class="p-sl" d="${SLP}"/><path class="p-rb" d="${RBP}"/></svg></div><div class="ct"><small></small><b></b></div>`);ctn.setAttribute('aria-hidden','true');document.body.appendChild(ctn);
+const ly=ctn.querySelector('.ly'),lbl=ctn.querySelector('.ct');let anims=[],pending=null,swapRaf=0;
+/* one continuous motion: soft start, a slow glide while the screen is covered, soft finish */
+const EPS=.08,PF=t=>(EPS*t+t/2-Math.sin(4*Math.PI*t)/(8*Math.PI))/(EPS+.5);
+const EASE='linear('+Array.from({length:61},(_,i)=>PF(i/60).toFixed(4)).join(',')+')';
 const NAMES={cover:['','Coastal hiking in Sörmland'],brief:['','The brief'],system:['','How it works'],concepts:['','Four concepts'],explore:['Concept 1','Explorable coast'],films:['Concept 2','Route films'],today:['Concept 3','Today on the coast'],pick:['Concept 4','Pick your walk'],next:['','Next steps']};
 const show=i=>{slides.forEach((s,k)=>{s.classList.toggle('cur',k===i);s.classList.toggle('seen',k===i)});cur=i;mark()};
-const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&!pending)return;if(pending){anims.forEach(a=>a.finish());}
+const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&pending===null)return;if(pending!==null){anims.forEach(a=>a.finish())}
 if(instant||reduce||cur<0){show(i);return}
-const fw=i>cur;const nm=NAMES[slides[i].id]||['',''];ctn.querySelector('small').textContent=nm[0];ctn.querySelector('b').textContent=nm[1];ctn.querySelector('small').style.display=nm[0]?'':'none';
-ctn.classList.toggle('back',!fw);ctn.classList.add('on');const vw=innerWidth;
-const X=fw?[100,-28,-72,-200]:[-200,-72,-28,100],E1='cubic-bezier(.45,0,.25,1)',EM='linear',E3='cubic-bezier(.6,0,.6,1)';
-const kf=[{transform:`translate3d(${X[0]}vw,0,0)`,easing:E1},{transform:`translate3d(${X[1]}vw,0,0)`,offset:.3,easing:EM},{transform:`translate3d(${X[2]}vw,0,0)`,offset:.7,easing:E3},{transform:`translate3d(${X[3]}vw,0,0)`}];
-const s=fw?1:-1,lk=[{opacity:0,transform:`translate(calc(-50% + ${36*s}px),-50%)`},{opacity:0,transform:`translate(calc(-50% + ${30*s}px),-50%)`,offset:.28},{opacity:1,transform:`translate(calc(-50% + ${10*s}px),-50%)`,offset:.38},{opacity:1,transform:`translate(calc(-50% - ${10*s}px),-50%)`,offset:.62},{opacity:0,transform:`translate(calc(-50% - ${24*s}px),-50%)`,offset:.7},{opacity:0,transform:`translate(calc(-50% - ${30*s}px),-50%)`}];
-const D=2400;anims=[lySl.animate(kf,{duration:D,fill:'both'}),lyRb.animate(kf,{duration:D,delay:90,fill:'both'}),ctn.querySelector('.ct').animate(lk,{duration:D,delay:90,fill:'both',easing:'linear'})];
-pending=i;let done=false;const swap=()=>{if(done)return;done=true;show(pending)};
-const chk=()=>{if(done)return;const m=new DOMMatrixReadOnly(getComputedStyle(lyRb).transform).m41;if(m<=-.18*vw&&m>=-.82*vw){swap();return}swapRaf=requestAnimationFrame(chk)};swapRaf=requestAnimationFrame(chk);
-anims[1].onfinish=()=>{swap();cancelAnimationFrame(swapRaf);pending=null;ctn.classList.remove('on');anims.forEach(a=>a.cancel())}};
+const fw=i>cur;const nm=NAMES[slides[i].id]||['',''];lbl.querySelector('small').textContent=nm[0];lbl.querySelector('b').textContent=nm[1];lbl.querySelector('small').style.display=nm[0]?'':'none';
+ctn.classList.toggle('back',!fw);ctn.classList.add('on');
+const D=2600,kf=fw?[{transform:'translate3d(100vw,0,0)'},{transform:'translate3d(-206vw,0,0)'}]:[{transform:'translate3d(-206vw,0,0)'},{transform:'translate3d(100vw,0,0)'}];
+anims=[ly.animate(kf,{duration:D,easing:EASE,fill:'both'}),lbl.animate([{opacity:0},{opacity:0,offset:.335},{opacity:1,offset:.39},{opacity:1,offset:.61},{opacity:0,offset:.665},{opacity:0}],{duration:D,fill:'both'})];
+pending=i;let done=false;const a0=anims[0];const swap=()=>{if(done)return;done=true;show(pending)};
+const chk=()=>{if(done)return;if((a0.currentTime||0)>=D*.5){swap();return}swapRaf=requestAnimationFrame(chk)};swapRaf=requestAnimationFrame(chk);
+a0.onfinish=()=>{swap();cancelAnimationFrame(swapRaf);pending=null;ctn.classList.remove('on');anims.forEach(a=>a.cancel())}};
 document.getElementById('prevb').addEventListener('click',()=>go(cur-1));document.getElementById('nextb').addEventListener('click',()=>go(cur===slides.length-1?0:cur+1));
 document.addEventListener('keydown',e=>{if(e.target.closest('button,input,a'))if(e.key===' '||e.key==='Enter')return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}if(e.key==='Home'){e.preventDefault();go(0)}if(e.key==='End'){e.preventDefault();go(slides.length-1)}});
 /* trackpad and wheel: one gesture, one slide */
