@@ -31,9 +31,16 @@ p,li{margin:0;max-width:60ch;text-wrap:pretty}
 </head>
 <body>
 <style>
-.deck{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--rb)}
 .deck::-webkit-scrollbar{display:none}
-.slide{content-visibility:auto;contain-intrinsic-size:auto 100vw auto 100vh;flex:0 0 100%;width:100vw;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);position:relative}
+.slide{contain:strict;position:absolute;top:0;left:200vw;width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);opacity:0;backface-visibility:hidden}
+.slide.cur,.slide.out{left:0}
+.slide.cur{z-index:2;opacity:1;transform:none}
+.slide.out{z-index:1}
+.slide.go{will-change:transform,opacity;transition:opacity .85s cubic-bezier(.22,1,.36,1),transform 1.15s cubic-bezier(.22,1,.36,1)}
+.slide.out.go{transition:opacity .6s cubic-bezier(.4,0,.2,1),transform 1s cubic-bezier(.4,0,.2,1)}
+.slide.from-f{opacity:0;transform:scale(1.035)}.slide.from-b{opacity:0;transform:scale(.965)}
+.slide.out.to-f{opacity:0;transform:scale(.97)}.slide.out.to-b{opacity:0;transform:scale(1.03)}
 .in{max-width:1240px;margin:0 auto}
 .s-rb{background:var(--rb);color:var(--sl)}.s-ow{background:var(--md);color:var(--rb)}
 .head{margin-bottom:clamp(24px,4.5vh,40px)}
@@ -634,22 +641,26 @@ demo(document.getElementById('today'),td.el,[async c=>{if(td.view!=='today'){c.s
 const COMBOS=[[30,'view'],[30,'rest'],[60,'sea'],[30,'sea']];let ci=0;
 demo(document.getElementById('pick'),pk.el,[async c=>{const [t,wv]=COMBOS[ci++%COMBOS.length];if(pk.ans.time!==t){c.to(q(pk.qs,`[data-k="time"] [data-v="${t}"]`));await c.wait(800);c.click();pk.ans.time=t;pk.upd();await c.wait(1200)}c.to(q(pk.qs,`[data-k="want"] [data-v="${wv}"]`));await c.wait(800);c.click();pk.ans.want=wv;pk.upd();await c.wait(2600)}]);
 
-/* ---------- navigation ---------- */
+/* ---------- navigation: slides dissolve with a little depth ---------- */
 const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],cnt=document.getElementById('count'),tabs=document.getElementById('tabs'),CON=['explore','films','today','pick'];
-const curI=()=>Math.round(deck.scrollLeft/deck.clientWidth);
-const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;let navRaf=0;
-const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));const to=i*deck.clientWidth,from=deck.scrollLeft;cancelAnimationFrame(navRaf);if(reduce||Math.abs(to-from)<2){deck.scrollLeft=to;mark();return}
-deck.style.scrollSnapType='none';const t0=performance.now(),D=Math.min(1000,620+Math.abs(to-from)/deck.clientWidth*90);const st=n=>{const t=Math.min(1,(n-t0)/D);deck.scrollLeft=from+(to-from)*eio(t);if(t<1)navRaf=requestAnimationFrame(st);else{deck.style.scrollSnapType='';mark()}};navRaf=requestAnimationFrame(st)};
-/* content settles in as each slide arrives */
-if(!reduce){slides.forEach(s=>{const els=s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child');els.forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',Math.min(k,8)*65+'ms')})});
-document.documentElement.classList.add('rvready');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.3)e.target.classList.add('seen');else if(e.intersectionRatio===0)e.target.classList.remove('seen')}),{root:deck,threshold:[0,.3]});slides.forEach(s=>io.observe(s))}
-document.getElementById('prevb').addEventListener('click',()=>go(curI()-1));document.getElementById('nextb').addEventListener('click',()=>go(curI()+1));
-document.addEventListener('keydown',e=>{if(e.target.closest('button,input'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(curI()+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(curI()-1)}});
-const mark=()=>{const i=curI(),id=slides[i].id;cnt.textContent=(i+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
-let tm;deck.addEventListener('scroll',()=>{clearTimeout(tm);tm=setTimeout(mark,120)});
-document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t){e.preventDefault();go(slides.indexOf(t))}}));
-const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0)slides[i].scrollIntoView({inline:'start',block:'nearest'});setTimeout(mark,50)};
-window.addEventListener('hashchange',fromHash);fromHash();
+let cur=-1,busy=0;
+if(!reduce){slides.forEach(s=>{s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child').forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',(220+Math.min(k,8)*60)+'ms')})});document.documentElement.classList.add('rvready')}
+const mark=()=>{const id=slides[cur].id;cnt.textContent=(cur+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===cur?'false':'true'));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
+const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur)return;const prev=cur,fw=i>prev;cur=i;const nx=slides[i],pv=slides[prev];
+if(instant||reduce||prev<0){slides.forEach(s=>s.classList.remove('cur','out','go','seen','from-f','from-b','to-f','to-b'));nx.classList.add('cur','seen');mark();return}
+clearTimeout(busy);slides.forEach(s=>{if(s!==nx&&s!==pv)s.classList.remove('cur','out','go','seen','from-f','from-b','to-f','to-b')});
+pv.classList.remove('cur','from-f','from-b');pv.classList.add('out','go',fw?'to-f':'to-b');
+nx.classList.remove('out','go','to-f','to-b','seen');nx.classList.add('cur',fw?'from-f':'from-b');nx.scrollTop=0;void nx.offsetWidth;
+nx.classList.add('go');requestAnimationFrame(()=>{nx.classList.remove('from-f','from-b');nx.classList.add('seen')});
+busy=setTimeout(()=>{pv.classList.remove('out','go','to-f','to-b','seen');nx.classList.remove('go')},1200);mark()};
+document.getElementById('prevb').addEventListener('click',()=>go(cur-1));document.getElementById('nextb').addEventListener('click',()=>go(cur+1));
+document.addEventListener('keydown',e=>{if(e.target.closest('button,input,a'))if(e.key===' '||e.key==='Enter')return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}if(e.key==='Home'){e.preventDefault();go(0)}if(e.key==='End'){e.preventDefault();go(slides.length-1)}});
+/* trackpad and wheel: one gesture, one slide */
+let wl=0,acc=0;deck.addEventListener('wheel',e=>{const s=slides[cur],dx=e.deltaX,dy=e.deltaY,horiz=Math.abs(dx)>Math.abs(dy);if(!horiz&&s.scrollHeight>s.clientHeight+2)return;if(e.target.closest('.art'))return;e.preventDefault();const n=performance.now();if(n-wl<900){return}acc+=horiz?dx:dy;if(Math.abs(acc)>40){go(cur+(acc>0?1:-1));acc=0;wl=n}},{passive:false});
+let tx=null,ty=0;deck.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});deck.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(cur+(dx<0?1:-1));tx=null},{passive:true});
+document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t&&slides.includes(t)){e.preventDefault();go(slides.indexOf(t))}}));
+const fromHash=inst=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);go(i>=0?i:0,inst)};
+window.addEventListener('hashchange',()=>fromHash(false));fromHash(true);
 }
 </script>
 </body>
