@@ -13,7 +13,7 @@
    PICTURE: browser and phone mock-ups drawn from real trail, coastline and terrain data in Stendörren
    COLOUR+TYPE: Visit Sörmland palette in its defined pairs, at most three colours per slide; Onest
    LAYOUT: spacing scale 8/16/24/40/64/96; every slide fits one screen on desktop */
-:root{--rb:#57101d;--sl:#eb5350;--gr:#a18b00;--rp:#fffd82;--md:#ebebe9;--ow:#fbfcf9;--in:#6a6864;--bk:#0c0c0a;--sl-60:rgba(235,83,80,.6);--rb-15:rgba(87,16,29,.15);--s1:8px;--s2:16px;--s3:24px;--s4:40px;--s5:64px;--s6:96px;--px:max(6vw,24px);--pt:clamp(72px,11vh,96px);--pb:clamp(80px,11vh,96px);color-scheme:light}
+:root{--rb:#57101d;--sl:#eb5350;--gr:#a18b00;--rp:#fffd82;--md:#ebebe9;--ow:#fbfcf9;--in:#6a6864;--bk:#0c0c0a;--sl-60:rgba(235,83,80,.6);--sl-35:rgba(235,83,80,.35);--sl-12:rgba(235,83,80,.12);--rb-15:rgba(87,16,29,.15);--rc:var(--s3) 4px 4px 4px;--fs-eyebrow:14px;--fs-label:13px;--s1:8px;--s2:16px;--s3:24px;--s4:40px;--s5:64px;--s6:96px;--px:max(6vw,24px);--pt:clamp(72px,11vh,96px);--pb:clamp(80px,11vh,96px);color-scheme:light}
 :root[data-theme=dark],:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--rb)}
@@ -31,15 +31,15 @@ p,li{margin:0;max-width:60ch;text-wrap:pretty}
 </head>
 <body>
 <style>
-.deck{position:relative;height:100vh;height:100dvh;overflow:hidden;background:var(--rb)}
+.deck{position:relative;height:100vh;height:100dvh;overflow:hidden;overflow:clip;background:var(--rb)}
 .deck::-webkit-scrollbar{display:none}
 .slide{contain:strict;position:absolute;top:0;left:200vw;width:100vw;height:100%;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);opacity:0;backface-visibility:hidden}
 .slide.cur{left:0;opacity:1;z-index:2}
-.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden;visibility:hidden;contain:strict}
+.curtain{position:fixed;inset:0;z-index:50;pointer-events:none;overflow:hidden;visibility:hidden}
 .curtain.on{visibility:visible}
 .curtain .ly{position:absolute;top:0;left:0;width:200vw;height:100%;will-change:transform;transform:translate3d(100vw,0,0);backface-visibility:hidden}
-.curtain .ly svg{width:100%;height:100%;display:block;shape-rendering:geometricPrecision}
-.curtain .p-sl{fill:var(--sl)}.curtain .p-rb{fill:var(--rb)}
+.curtain .ly svg{width:100%;height:100%;display:block}
+.curtain .sl path{fill:var(--sl)}.curtain .rb path{fill:var(--rb)}
 .curtain.back svg{transform:scaleX(-1)}
 .curtain .ct{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);z-index:2;opacity:0;will-change:opacity;display:flex;flex-direction:column;align-items:center;gap:10px;white-space:nowrap;text-align:center}
 .curtain .ct small{font-size:15px;font-weight:600;color:var(--sl)}
@@ -47,7 +47,7 @@ p,li{margin:0;max-width:60ch;text-wrap:pretty}
 .in{max-width:1240px;margin:0 auto}
 .s-rb{background:var(--rb);color:var(--sl)}.s-ow{background:var(--md);color:var(--rb)}
 .head{margin-bottom:clamp(24px,4.5vh,40px)}
-.lab{display:block;font-size:14px;font-weight:600;margin-bottom:var(--s2)}
+.lab{display:block;font-size:var(--fs-eyebrow);font-weight:600;margin-bottom:var(--s2)}
 .lead{font-size:clamp(16px,2.2vh,19px);line-height:1.45;margin-top:var(--s2);max-width:46ch;text-wrap:balance}
 .nav{position:fixed;right:0;bottom:0;display:flex;align-items:center;gap:var(--s1);padding:var(--s3) var(--px);z-index:6}
 .nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ow);background:var(--rb);color:var(--ow);font:700 20px Onest,sans-serif;cursor:pointer}
@@ -93,36 +93,36 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 
 <style>
 .bf,.goal,.have{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
-.bf>div{background:var(--ow);border-radius:var(--s3) 4px 4px 4px;padding:clamp(18px,3vh,28px) var(--s3);display:flex;flex-direction:column;gap:var(--s1)}
+.bf>div{background:var(--ow);border-radius:var(--rc);padding:clamp(18px,3vh,28px) var(--s3);display:flex;flex-direction:column;gap:var(--s1)}
 .bf h3{font-size:clamp(22px,3.2vh,28px);font-weight:800;line-height:1.1;margin-bottom:4px}
 .bf p{font-size:clamp(15px,2vh,17px)}
 .bf .v{display:flex;gap:6px}
 .bf .pics{display:flex;gap:clamp(12px,2vw,22px);align-items:flex-end;height:clamp(52px,8vh,66px);margin-top:auto;padding-top:clamp(14px,2.6vh,24px);box-sizing:content-box;color:var(--rb)}
 .bf .pics figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px}
-.bf .pics svg{width:clamp(30px,4.6vh,40px);height:auto}
+.bf .pics svg{width:clamp(28px,4.2vh,36px);height:auto;display:block}
 .bf .pics figcaption{font-size:11px;font-weight:600;color:var(--in)}
 .bf .pics.v{align-items:flex-end;gap:6px}
 
 .bf .v b{font-size:13px;font-weight:700;border:1.5px solid var(--rb);border-radius:999px;padding:5px 11px}
-.goal{margin-top:var(--s2);background:var(--rb);border-radius:var(--s3) 4px 4px 4px;color:var(--rp);align-items:end}
+.goal{margin-top:var(--s2);background:var(--rb);border-radius:var(--rc);color:var(--rp);align-items:end}
 .goal>*{padding:clamp(18px,3vh,28px) var(--s3)}
 .goal h3{font-size:clamp(22px,3.2vh,28px);font-weight:800;line-height:1.1;color:var(--rp)}
-.goal .k{font-size:13px;font-weight:700;color:var(--sl);display:block;margin-bottom:6px}
+.goal .k{font-size:var(--fs-label);font-weight:700;color:var(--sl);display:block;margin-bottom:6px}
 .goal b{font-size:clamp(18px,2.6vh,22px);font-weight:700;line-height:1.15;white-space:nowrap}
 .goal .row{display:flex;align-items:center;gap:var(--s2)}
 .goal .ar{flex:1;height:2px;background:var(--sl);position:relative;margin-right:calc(-1 * var(--s3) - var(--s2));min-width:32px}
 .goal .ar::after{content:"";position:absolute;right:0;top:-5px;border:6px solid transparent;border-left:9px solid var(--sl);border-right:0}
 .have{margin-top:clamp(20px,3.5vh,32px)}
 .have>div{padding:0 var(--s3);font-size:15px}
-.have h3{font-size:13px;color:var(--sl);margin-bottom:4px}
+.have h3{font-size:var(--fs-label);font-weight:700;color:var(--rb);margin-bottom:4px}
 @media(max-width:800px){.bf,.goal,.have{grid-template-columns:minmax(0,1fr)}.goal .ar{display:none}}
 </style>
 <section class="slide s-ow" id="brief" aria-label="The brief">
  <div class="in">
   <div class="head"><span class="lab">The brief</span><h2>Make people curious about coastal hiking in Sörmland.</h2></div>
   <div class="bf">
-   <div><h3>What</h3><p>The coastal routes, and the places along them to eat, stay and leave your gear.</p><div class="pics"><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 33c6-2 4-10 11-12s11-4 9-13"/><circle cx="8" cy="33" r="2.6" fill="currentColor"/><path d="M28 3.5c-2.8 0-4.5 2-4.5 4.3 0 3.2 4.5 7.2 4.5 7.2s4.5-4 4.5-7.2c0-2.3-1.7-4.3-4.5-4.3z" fill="var(--sl)" stroke="var(--sl)"/></svg><figcaption>Routes</figcaption></figure><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5v30M9 5v8a4 4 0 0 0 8 0V5"/><path d="M28 35V5c-4 3-5 9-5 15h5"/></svg><figcaption>Eat</figcaption></figure><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 31V11M5 24h30v7M35 24v-4a5 5 0 0 0-5-5H18v9"/><circle cx="11" cy="19" r="3"/></svg><figcaption>Stay</figcaption></figure><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="11" width="22" height="24" rx="6"/><path d="M15 11V8a5 5 0 0 1 10 0v3M14 24h12v6H14z"/></svg><figcaption>Gear</figcaption></figure></div></div>
-   <div><h3>Where</h3><p>The website and social media, next to the printed leaflet.</p><div class="pics"><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="34" height="26" rx="3"/><path d="M3 13h34"/><path d="M10 28c4-1 3-7 9-8s8-3 9-7" stroke="var(--sl)"/></svg><figcaption>Website</figcaption></figure><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="11" y="3" width="18" height="34" rx="4"/><path d="M14.5 8h4M21.5 8h4"/><path d="M17.5 17v8l6-4z" fill="currentColor"/></svg><figcaption>Social</figcaption></figure><figure><svg viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l11-4 10 4 11-4v26l-11 4-10-4-11 4z"/><path d="M15 5v26M25 9v26"/></svg><figcaption>Leaflet</figcaption></figure></div></div>
+   <div><h3>What</h3><p>The coastal routes, and the places along them to eat, stay and leave your gear.</p><div class="pics"><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M200,170a30.05,30.05,0,0,0-29.4,24H72a34,34,0,0,1,0-68h96a38,38,0,0,0,0-76H72a6,6,0,0,0,0,12h96a26,26,0,0,1,0,52H72a46,46,0,0,0,0,92h98.6A30,30,0,1,0,200,170Zm0,48a18,18,0,1,1,18-18A18,18,0,0,1,200,218Z"/></svg><figcaption>Routes</figcaption></figure><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M74,88V40a6,6,0,0,1,12,0V88a6,6,0,0,1-12,0ZM214,40V224a6,6,0,0,1-12,0V174H152a6,6,0,0,1-6-6c0-4.41.68-108.25,59.64-133.51A6,6,0,0,1,214,40ZM202,50c-36.79,24.29-42.82,91.48-43.81,112H202ZM117.92,39a6,6,0,1,0-11.84,2L114,88.48a34,34,0,0,1-68,0L53.92,41a6,6,0,0,0-11.84-2l-8,48A6.61,6.61,0,0,0,34,88a46.06,46.06,0,0,0,40,45.6V224a6,6,0,0,0,12,0V133.6A46.06,46.06,0,0,0,126,88a6.61,6.61,0,0,0-.08-1Z"/></svg><figcaption>Eat</figcaption></figure><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,74H30V48a6,6,0,0,0-12,0V208a6,6,0,0,0,12,0V174H242v34a6,6,0,0,0,12,0V112A38,38,0,0,0,216,74ZM30,86h76v76H30Zm88,76V86h98a26,26,0,0,1,26,26v50Z"/></svg><figcaption>Stay</figcaption></figure><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M166,42.34V32a22,22,0,0,0-22-22H112A22,22,0,0,0,90,32V42.34A54.07,54.07,0,0,0,42,96V216a14,14,0,0,0,14,14H200a14,14,0,0,0,14-14V96A54.07,54.07,0,0,0,166,42.34ZM112,22h32a10,10,0,0,1,10,10V42H102V32A10,10,0,0,1,112,22Zm58,140H86V152a10,10,0,0,1,10-10h64a10,10,0,0,1,10,10ZM86,174h52v10a6,6,0,0,0,12,0V174h20v44H86Zm116,42a2,2,0,0,1-2,2H182V152a22,22,0,0,0-22-22H96a22,22,0,0,0-22,22v66H56a2,2,0,0,1-2-2V96A42,42,0,0,1,96,54h64a42,42,0,0,1,42,42ZM150,88a6,6,0,0,1-6,6H112a6,6,0,0,1,0-12h32A6,6,0,0,1,150,88Z"/></svg><figcaption>Gear</figcaption></figure></div></div>
+   <div><h3>Where</h3><p>The website and social media, next to the printed leaflet.</p><div class="pics"><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M216,42H40A14,14,0,0,0,26,56V200a14,14,0,0,0,14,14H216a14,14,0,0,0,14-14V56A14,14,0,0,0,216,42ZM40,54H216a2,2,0,0,1,2,2V90H38V56A2,2,0,0,1,40,54ZM216,202H40a2,2,0,0,1-2-2V102H218v98A2,2,0,0,1,216,202Z"/></svg><figcaption>Website</figcaption></figure><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M176,162a37.91,37.91,0,0,0-28.3,12.67L98.8,143.24a37.89,37.89,0,0,0,0-30.48l48.9-31.43a38,38,0,1,0-6.5-10.09L92.3,102.67a38,38,0,1,0,0,50.66l48.9,31.43A38,38,0,1,0,176,162Zm0-132a26,26,0,1,1-26,26A26,26,0,0,1,176,30ZM64,154a26,26,0,1,1,26-26A26,26,0,0,1,64,154Zm112,72a26,26,0,1,1,26-26A26,26,0,0,1,176,226Z"/></svg><figcaption>Social</figcaption></figure><figure><svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M227.69,51.27a6,6,0,0,0-5.15-1.09L160.7,65.64l-62-31a6,6,0,0,0-4.14-.45l-64,16A6,6,0,0,0,26,56V200a6,6,0,0,0,7.46,5.82L95.3,190.36l62,31a6,6,0,0,0,4.14.45l64-16A6,6,0,0,0,230,200V56A6,6,0,0,0,227.69,51.27ZM102,49.71l52,26V206.29l-52-26Zm-64,11,52-13V179.32l-52,13ZM218,195.32l-52,13V76.68l52-13Z"/></svg><figcaption>Leaflet</figcaption></figure></div></div>
    <div><h3>Who</h3><p>Families, experienced hikers and visitors from abroad.</p><div class="pics v"><b>SV</b><b>EN</b><b>DE</b></div></div>
   </div>
   <div class="goal"><h3>The goal</h3><div><span class="k">First</span><div class="row"><b>Interest and engagement</b><span class="ar"></span></div></div><div><span class="k">In the end</span><b>Visits and bookings</b></div></div>
@@ -132,8 +132,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 
 <style>
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s2)}
-.steps>div{background:var(--ow);border-radius:var(--s3) 4px 4px 4px;padding:clamp(16px,2.6vh,24px) var(--s3);display:flex;flex-direction:column;gap:var(--s1)}
-.steps .n{font-size:14px;font-weight:700;color:var(--sl)}
+.steps>div{background:var(--ow);border-radius:var(--rc);padding:clamp(16px,2.6vh,24px) var(--s3);display:flex;flex-direction:column;gap:var(--s1)}
+.steps .n{font-size:var(--fs-label);font-weight:700;color:var(--rb)}
 .steps .ic{height:clamp(52px,10vh,120px);margin:0 0 clamp(4px,1.4vh,16px);display:flex;align-items:center}
 .steps .ic svg{height:100%;width:auto;max-width:100%}
 .steps ul{margin:0;padding-left:18px;font-size:clamp(14px,2vh,17px)}
@@ -154,7 +154,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 
 <style>
 .cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s2)}
-.card{display:flex;flex-direction:column;color:inherit;text-decoration:none;border-radius:var(--s3) 4px 4px 4px;background:rgba(235,83,80,.12);padding:var(--s2);gap:var(--s2);transition:background .2s}
+.card{display:flex;flex-direction:column;color:inherit;text-decoration:none;border-radius:var(--rc);background:var(--sl-12);padding:var(--s2);gap:var(--s2);transition:background .2s}
 .card:hover{background:rgba(235,83,80,.2)}
 .card .pv{position:relative;height:clamp(130px,calc(100dvh - 500px),320px);overflow:hidden}
 .card h3{color:var(--rp);font-size:19px;margin-bottom:4px}
@@ -183,9 +183,9 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 .con .how li::before{content:counter(s);position:absolute;left:0;top:clamp(7px,1.3vh,12px);width:24px;height:24px;border-radius:50%;background:var(--rb-15);color:var(--rb);font-size:12px;font-weight:700;display:grid;place-items:center;transition:background .3s,color .3s}
 .con .how li.on::before{background:var(--rb);color:var(--ow)}
 .con .bw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:clamp(14px,2.6vh,24px);font-size:13px;line-height:1.45}
-.con .bw h3{font-size:13px;margin-bottom:4px}
+.con .bw h3{font-size:var(--fs-label);margin-bottom:4px}
 .con .bw>div{text-wrap:balance}
-.con .lab{color:var(--sl)}
+
 .fitbox{position:relative;width:100%;aspect-ratio:var(--ar)}
 @media(min-width:901px){.fitbox{aspect-ratio:auto;height:calc(100dvh - var(--pt) - var(--pb))}}
 @media(max-width:900px){.con{display:block}.con .grid{grid-template-columns:minmax(0,1fr);gap:var(--s4)}}
@@ -264,13 +264,13 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 <style>
 .nx{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:var(--s6);align-items:end;max-width:1240px;margin:0 auto;height:100%}
 .nx .l{display:flex;flex-direction:column;height:100%;justify-content:space-between;gap:var(--s4)}
-.then .k{display:block;font-size:14px;font-weight:600;color:var(--sl);margin-bottom:var(--s1)}
+.then .k{display:block;font-size:var(--fs-eyebrow);font-weight:600;color:var(--sl);margin-bottom:var(--s1)}
 .then b{font-size:clamp(22px,3.2vh,30px);font-weight:800;line-height:1.15;color:var(--rp);display:block;max-width:18ch}
 .need{list-style:none;margin:0;padding:0;counter-reset:n}
-.need li{display:grid;grid-template-columns:40px 1fr;align-items:baseline;border-top:1px solid rgba(235,83,80,.35);padding:clamp(10px,1.9vh,16px) 0;max-width:none;color:var(--rp);font-size:clamp(16px,2.2vh,19px);counter-increment:n}
-.need li:last-child{border-bottom:1px solid rgba(235,83,80,.35)}
-.need li::before{content:counter(n);font-size:13px;font-weight:700;color:var(--sl)}
-.nk{font-size:14px;font-weight:600;color:var(--sl);display:block;margin-bottom:var(--s2)}
+.need li{display:grid;grid-template-columns:40px 1fr;align-items:baseline;border-top:1px solid var(--sl-35);padding:clamp(10px,1.9vh,16px) 0;max-width:none;color:var(--rp);font-size:clamp(16px,2.2vh,19px);counter-increment:n}
+.need li:last-child{border-bottom:1px solid var(--sl-35)}
+.need li::before{content:counter(n);font-size:var(--fs-label);font-weight:700;color:var(--sl)}
+.nk{font-size:var(--fs-eyebrow);font-weight:600;color:var(--sl);display:block;margin-bottom:var(--s2)}
 @media(max-width:800px){.nx{grid-template-columns:minmax(0,1fr);height:auto}}
 </style>
 <section class="slide s-rb" id="next" aria-label="Next steps">
@@ -651,9 +651,9 @@ let cur=-1;
 if(!reduce){slides.forEach(s=>{s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child').forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',(260+Math.min(k,8)*70)+'ms')})});document.documentElement.classList.add('rvready')}
 const mark=()=>{const id=slides[cur].id,nb=document.getElementById('nextb'),end=cur===slides.length-1;nb.textContent=end?'↺':'→';nb.setAttribute('aria-label',end?'Back to the start':'Next slide');nb.classList.toggle('reset',end);cnt.textContent=(cur+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===cur?'false':'true'));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
 /* the curtain: a Rödbeta panel with curved edges, led by a sliver of Slott, carries the next slide's name across */
-const RBP='M20 0C6 22 6 78 20 100H186C198 78 198 22 186 0Z',SLP='M16 0C2 22 2 78 16 100H60V0Z';
-const ctn=h('div','curtain',`<div class="ly"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path class="p-sl" d="${SLP}"/><path class="p-rb" d="${RBP}"/></svg></div><div class="ct"><small></small><b></b></div>`);ctn.setAttribute('aria-hidden','true');document.body.appendChild(ctn);
-const ly=ctn.querySelector('.ly'),lbl=ctn.querySelector('.ct');let anims=[],pending=null,swapRaf=0;
+const CP='M16 0C2 22 2 78 16 100H186C198 78 198 22 186 0Z';
+const ctn=h('div','curtain',`<div class="ly sl"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ly rb"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ct"><small></small><b></b></div>`);ctn.setAttribute('aria-hidden','true');document.body.appendChild(ctn);
+const lySl=ctn.querySelector('.sl'),lyRb=ctn.querySelector('.rb'),lbl=ctn.querySelector('.ct');let anims=[],pending=null,swapRaf=0;
 /* one continuous motion: soft start, a slow glide while the screen is covered, soft finish */
 const EPS=.08,PF=t=>(EPS*t+t/2-Math.sin(4*Math.PI*t)/(8*Math.PI))/(EPS+.5);
 const EL='linear('+Array.from({length:61},(_,i)=>PF(i/60).toFixed(4)).join(',')+')',EASE=CSS.supports('animation-timing-function',EL)?EL:'cubic-bezier(.45,0,.55,1)';
@@ -663,10 +663,10 @@ const go=(i,instant)=>{i=Math.max(0,Math.min(slides.length-1,i));if(i===cur&&pen
 if(instant||reduce||cur<0){show(i);return}
 const fw=i>cur;const nm=NAMES[slides[i].id]||['',''];lbl.querySelector('small').textContent=nm[0];lbl.querySelector('b').textContent=nm[1];lbl.querySelector('small').style.display=nm[0]?'':'none';
 ctn.classList.toggle('back',!fw);ctn.classList.add('on');
-const D=2600,kf=fw?[{transform:'translate3d(100vw,0,0)'},{transform:'translate3d(-206vw,0,0)'}]:[{transform:'translate3d(-206vw,0,0)'},{transform:'translate3d(100vw,0,0)'}];
-anims=[ly.animate(kf,{duration:D,easing:EASE,fill:'both'}),lbl.animate([{opacity:0},{opacity:0,offset:.335},{opacity:1,offset:.39},{opacity:1,offset:.61},{opacity:0,offset:.665},{opacity:0}],{duration:D,fill:'both'})];
+const D=2600,kf=fw?[{transform:'translate3d(100vw,0,0)'},{transform:'translate3d(-200vw,0,0)'}]:[{transform:'translate3d(-200vw,0,0)'},{transform:'translate3d(100vw,0,0)'}];
+anims=[lyRb.animate(kf,{duration:D,easing:EASE,delay:110,fill:'both'}),lySl.animate(kf,{duration:D,easing:EASE,fill:'both'}),lbl.animate([{opacity:0},{opacity:0,offset:.335},{opacity:1,offset:.39},{opacity:1,offset:.61},{opacity:0,offset:.665},{opacity:0}],{duration:D,delay:110,fill:'both'})];
 pending=i;let done=false;const a0=anims[0];const swap=()=>{if(done)return;done=true;show(pending)};
-const chk=()=>{if(done)return;if((a0.currentTime||0)>=D*.5){swap();return}swapRaf=requestAnimationFrame(chk)};swapRaf=requestAnimationFrame(chk);
+const chk=()=>{if(done)return;if((a0.currentTime||0)>=110+D*.5){swap();return}swapRaf=requestAnimationFrame(chk)};swapRaf=requestAnimationFrame(chk);
 a0.onfinish=()=>{swap();cancelAnimationFrame(swapRaf);pending=null;ctn.classList.remove('on');anims.forEach(a=>a.cancel())}};
 document.getElementById('prevb').addEventListener('click',()=>go(cur-1));document.getElementById('nextb').addEventListener('click',()=>go(cur===slides.length-1?0:cur+1));
 document.addEventListener('keydown',e=>{if(e.target.closest('button,input,a'))if(e.key===' '||e.key==='Enter')return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}if(e.key==='Home'){e.preventDefault();go(0)}if(e.key==='End'){e.preventDefault();go(slides.length-1)}});
@@ -675,7 +675,7 @@ let wl=0,acc=0;deck.addEventListener('wheel',e=>{const s=slides[cur],dx=e.deltaX
 let tx=null,ty=0;deck.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});deck.addEventListener('touchend',e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.3)go(cur+(dx<0?1:-1));tx=null},{passive:true});
 document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=document.getElementById(a.getAttribute('href').slice(1));if(t&&slides.includes(t)){e.preventDefault();go(slides.indexOf(t))}}));
 const fromHash=inst=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);go(i>=0?i:0,inst)};
-window.addEventListener('hashchange',()=>fromHash(false));fromHash(true);
+deck.addEventListener('scroll',()=>{if(deck.scrollLeft||deck.scrollTop){deck.scrollLeft=0;deck.scrollTop=0}});window.addEventListener('hashchange',()=>{deck.scrollLeft=0;fromHash(false)});fromHash(true);
 }
 </script>
 </body>
