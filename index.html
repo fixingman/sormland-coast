@@ -23,13 +23,17 @@ h2{font-size:clamp(28px,min(3.2vw,5.4vh),46px)}
 h3{font-size:17px;font-weight:700;line-height:1.3}
 p,li{margin:0;max-width:60ch;text-wrap:pretty}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.rvready .rv{opacity:0;transform:translate3d(0,22px,0);transition:opacity .7s cubic-bezier(.16,1,.3,1) var(--d,0ms),transform 1s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+.rvready .seen .rv{opacity:1;transform:none}
+.rvready .fitbox.rv{transform:translate3d(0,22px,0) scale(.985)}
+.rvready .seen .fitbox.rv{transform:none}
 </style>
 </head>
 <body>
 <style>
 .deck{display:flex;height:100vh;height:100dvh;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
 .deck::-webkit-scrollbar{display:none}
-.slide{flex:0 0 100%;width:100vw;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);position:relative}
+.slide{content-visibility:auto;contain-intrinsic-size:auto 100vw auto 100vh;flex:0 0 100%;width:100vw;height:100%;scroll-snap-align:start;scroll-snap-stop:always;overflow-y:auto;overflow-x:hidden;padding:var(--pt) var(--px) var(--pb);position:relative}
 .in{max-width:1240px;margin:0 auto}
 .s-rb{background:var(--rb);color:var(--sl)}.s-ow{background:var(--md);color:var(--rb)}
 .head{margin-bottom:clamp(24px,4.5vh,40px)}
@@ -59,10 +63,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gr);outline-offset:
 @media(max-width:800px){#cover{grid-template-columns:minmax(0,1fr)}#cover .r{display:none}}
 .hasbg{overflow:hidden}.hasbg>*:not(.cbg){position:relative;z-index:1}#cover>.meta{position:absolute}
 #next .cbg{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.45));mask-image:linear-gradient(90deg,rgba(0,0,0,.6),rgba(0,0,0,.45))}
-.cbg{position:absolute;inset:-12px;width:calc(100% + 24px);height:calc(100% + 24px);pointer-events:none;opacity:0;animation:cbgin 3s .3s ease forwards;transform:translate(calc(var(--mx,0) * -14px),calc(var(--my,0) * -14px));transition:transform 1.2s cubic-bezier(.2,.7,.2,1);-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%)}
+.cbg{position:absolute;inset:-16px;pointer-events:none;opacity:0;animation:cbgin 3s .3s ease forwards;transform:translate3d(calc(var(--mx,0) * -14px),calc(var(--my,0) * -14px),0);transition:transform 1.4s cubic-bezier(.16,1,.3,1);will-change:transform;-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%);mask-image:linear-gradient(90deg,rgba(0,0,0,.35) 0,rgba(0,0,0,.35) 30%,#000 75%)}
+.cbg svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform;animation:cdrift 48s ease-in-out infinite alternate}
 .cbg use{fill:none;stroke:var(--sl)}
 .cbg .c1{stroke-opacity:.16;stroke-width:1px}.cbg .c2{stroke-opacity:.26;stroke-width:1.2px}.cbg .c3{stroke-opacity:.32;stroke-width:1.2px}
-.cbg .dr{transform-box:view-box;transform-origin:50% 50%;animation:cdrift 48s ease-in-out infinite alternate}
 @keyframes cbgin{to{opacity:1}}
 @keyframes cdrift{from{transform:scale(1)}to{transform:scale(1.07) rotate(.6deg)}}
 @media (prefers-reduced-motion:reduce){.cbg{opacity:1}}
@@ -506,8 +510,8 @@ document.getElementById('ic1').innerHTML=`<svg viewBox="0 0 120 120" aria-hidden
 document.getElementById('ic3').innerHTML=`<svg viewBox="0 0 222 120" aria-hidden="true"><rect x="4" y="10" width="150" height="100" rx="7" fill="${OW}" stroke="${RB}" stroke-width="2.5"/><path d="M4 24h150M52 24v86" stroke="${RB}" stroke-width="2"/><circle cx="13" cy="17" r="2" fill="${RB}"/><circle cx="20" cy="17" r="2" fill="${RB}"/><circle cx="27" cy="17" r="2" fill="${RB}"/><rect x="12" y="32" width="28" height="6" rx="2" fill="${RB}"/>${[46,56,66,76,86].map((y,i)=>`<rect x="12" y="${y}" width="${[32,26,30,22,28][i]}" height="3.5" rx="1.7" fill="${RB}" opacity="${i===2?1:.35}"/>`).join('')}<path d="${shapeD('krok',66,32,74,70)}" fill="none" stroke="${SL}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="166" y="4" width="52" height="112" rx="10" fill="${RB}"/><rect x="174" y="16" width="26" height="5" rx="2" fill="${RP}"/><path d="${shapeD('krok',178,28,28,50)}" fill="none" stroke="${RP}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><rect x="174" y="90" width="36" height="14" rx="7" fill="${RP}"/></svg>`;
 
 /* ---------- cover: the coast's contour lines, faint and slowly drifting ---------- */
-['cover','next'].forEach(id=>{const cv=document.getElementById(id);cv.classList.add('hasbg');const bg=document.createElementNS(NS,'svg');bg.setAttribute('class','cbg');bg.setAttribute('aria-hidden','true');bg.setAttribute('viewBox',fitVB(ORDER,16/10,700).join(' '));bg.setAttribute('preserveAspectRatio','xMidYMid slice');
-bg.innerHTML=`<g class="dr"><use href="#contp" class="c1"/><use href="#contip" class="c2"/><use href="#shorep" class="c3"/></g>`;cv.prepend(bg);
+['cover','next'].forEach(id=>{const cv=document.getElementById(id);cv.classList.add('hasbg');const bg=h('div','cbg');const sv=document.createElementNS(NS,'svg');bg.appendChild(sv);sv.setAttribute('aria-hidden','true');sv.setAttribute('viewBox',fitVB(ORDER,16/10,700).join(' '));sv.setAttribute('preserveAspectRatio','xMidYMid slice');
+sv.innerHTML=`<g><use href="#contp" class="c1"/><use href="#contip" class="c2"/><use href="#shorep" class="c3"/></g>`;cv.prepend(bg);
 if(!reduce)cv.addEventListener('pointermove',e=>{const r=cv.getBoundingClientRect();bg.style.setProperty('--mx',((e.clientX-r.left)/r.width-.5).toFixed(3));bg.style.setProperty('--my',((e.clientY-r.top)/r.height-.5).toFixed(3))})});
 /* ---------- concept 1: explorable coast ---------- */
 function explore(live,opt={}){const b=h('div','browser',bar('visitsormland.se/coast'));const site=h('div','site'),side=h('div','side'),mw=h('div','mapw');site.append(side,mw);b.appendChild(site);
@@ -540,7 +544,7 @@ const al=ALONG.krok;if(f===0&&pins.length){m.clearPins();pins=[]}al.forEach(([d]
 q('.ft').style.opacity=t<.25?0:1;q('.km').style.opacity=t>=3&&t<8?1:0;q('.km b').textContent=(f*1.3).toFixed(1);q('.t2').style.opacity=t>=7.9?1:0;q('.cta').style.opacity=t>=8.4?1:0;
 [[0,3],[3,7.9],[7.9,10]].forEach(([a,c],i)=>bars[i].style.width=clamp((t-a)/(c-a))*100+'%');
 const tp=q('.tap');if(t>=9.2&&t<9.9){tp.style.opacity=1;tp.style.transform=`translate(-50%,-50%) scale(${.4+(t-9.2)*1.6})`;tp.style.opacity=1-(t-9.2)/.7;if(!tapped){tapped=true;onTap&&onTap()}}else{tp.style.opacity=0;if(t<9)tapped=false}};
-if(live&&!reduce){let t0=performance.now();const loop=n=>{fr(((n-t0)/1000)%11>10?10:((n-t0)/1000)%11);requestAnimationFrame(loop)};requestAnimationFrame(loop)}else fr(still);return p}
+if(live&&!reduce){let t0=performance.now(),on=false,raf=0;const loop=n=>{const s=((n-t0)/1000)%11;fr(s>10?10:s);if(on)raf=requestAnimationFrame(loop)};fr(0);new IntersectionObserver(es=>es.forEach(e=>{const v=e.isIntersecting;if(v&&!on){on=true;t0=performance.now();raf=requestAnimationFrame(loop)}else if(!v){on=false;cancelAnimationFrame(raf)}}),{threshold:.01}).observe(p)}else fr(still);return p}
 function routePhone(live){const p=h('div','phone'),s=h('div','scr');p.appendChild(s);
 s.innerHTML=`<div class="pg"><div class="ph-top">${logo(RB,34)}<span>Coastal walks</span></div><div class="ph-map"></div><div class="ph-body"><div class="nm">Krokholmen leden</div><div class="mt">1.3 km · ${mins('krok')} · Stendörren</div>${profSVG('krok',248,34,MD,IN)}<div class="h5">Along the way</div><ol class="along sm">${ALONG.krok.map(([d,n],i)=>`<li><i>${i+1}</i><span><b>${n}</b></span><em>${d} m</em></li>`).join('')}</ol><span class="btn full" data-dir>Directions</span></div></div><div class="cov"></div><div class="dir"><div class="ph-top"><button class="bk" aria-label="Back">←</button><span>Getting there</span></div><div class="dir-map"></div><div class="ph-body"><div class="nm">Krokholmen leden</div><div class="mt">Starts in Stendörren nature reserve</div><div class="h5">Start point</div><div class="co">${R.krok.segs[0][0][1].toFixed(4)}° N, ${R.krok.segs[0][0][0].toFixed(4)}° E</div><span class="btn full">Open in Google Maps</span><span class="btn o full">Open in Apple Maps</span></div></div>`;
 const dm=makeMap(s.querySelector('.dir-map'),{w:280,h:230,vb:fitVB(ORDER,280/230,200),pal:{...NEU,mutedO:.25},routes:ORDER});dm.sel('krok',1);dm.pin(startW('krok'),'st');
@@ -633,7 +637,12 @@ demo(document.getElementById('pick'),pk.el,[async c=>{const [t,wv]=COMBOS[ci++%C
 /* ---------- navigation ---------- */
 const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],cnt=document.getElementById('count'),tabs=document.getElementById('tabs'),CON=['explore','films','today','pick'];
 const curI=()=>Math.round(deck.scrollLeft/deck.clientWidth);
-const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));slides[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'start',block:'nearest'})};
+const eio=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;let navRaf=0;
+const go=i=>{i=Math.max(0,Math.min(slides.length-1,i));const to=i*deck.clientWidth,from=deck.scrollLeft;cancelAnimationFrame(navRaf);if(reduce||Math.abs(to-from)<2){deck.scrollLeft=to;mark();return}
+deck.style.scrollSnapType='none';const t0=performance.now(),D=Math.min(1000,620+Math.abs(to-from)/deck.clientWidth*90);const st=n=>{const t=Math.min(1,(n-t0)/D);deck.scrollLeft=from+(to-from)*eio(t);if(t<1)navRaf=requestAnimationFrame(st);else{deck.style.scrollSnapType='';mark()}};navRaf=requestAnimationFrame(st)};
+/* content settles in as each slide arrives */
+if(!reduce){slides.forEach(s=>{const els=s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child');els.forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',Math.min(k,8)*65+'ms')})});
+document.documentElement.classList.add('rvready');const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.3)e.target.classList.add('seen');else if(e.intersectionRatio===0)e.target.classList.remove('seen')}),{root:deck,threshold:[0,.3]});slides.forEach(s=>io.observe(s))}
 document.getElementById('prevb').addEventListener('click',()=>go(curI()-1));document.getElementById('nextb').addEventListener('click',()=>go(curI()+1));
 document.addEventListener('keydown',e=>{if(e.target.closest('button,input'))return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(curI()+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(curI()-1)}});
 const mark=()=>{const i=curI(),id=slides[i].id;cnt.textContent=(i+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
