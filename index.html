@@ -51,6 +51,7 @@ p,li{margin:0;max-width:60ch;text-wrap:pretty}
 .lead{font-size:clamp(16px,2.2vh,19px);line-height:1.45;margin-top:var(--s2);max-width:46ch;text-wrap:balance}
 .nav{position:fixed;right:0;bottom:0;display:flex;align-items:center;gap:var(--s1);padding:var(--s3) var(--px);z-index:6}
 .nav button{width:44px;height:44px;border-radius:50%;border:2px solid var(--ow);background:var(--rb);color:var(--ow);font:700 20px Onest,sans-serif;cursor:pointer}
+.nav button.reset{background:var(--rp);color:var(--rb);border-color:var(--rp)}
 .nav .count{background:var(--rb);color:var(--ow);border:2px solid var(--ow);border-radius:999px;padding:9px 15px;font-size:14px;font-weight:600;white-space:nowrap}
 .tabs{position:fixed;top:var(--s3);left:var(--px);display:flex;gap:4px;padding:4px;background:var(--ow);border-radius:999px;z-index:6;opacity:0;pointer-events:none;transition:opacity .25s;max-width:calc(100vw - 2*var(--px));overflow-x:auto}
 .tabs.on{opacity:1;pointer-events:auto}
@@ -648,7 +649,7 @@ demo(document.getElementById('pick'),pk.el,[async c=>{const [t,wv]=COMBOS[ci++%C
 const deck=document.getElementById('deck'),slides=[...deck.querySelectorAll('.slide')],cnt=document.getElementById('count'),tabs=document.getElementById('tabs'),CON=['explore','films','today','pick'];
 let cur=-1;
 if(!reduce){slides.forEach(s=>{s.querySelectorAll('#cover .l>*,#cover .r,.head,.bf>div,.goal,.have,.steps>div,.after,.card,.con .grid>div>*,.con .fitbox,.nx .l>*,.nx>div:last-child').forEach((e,k)=>{e.classList.add('rv');e.style.setProperty('--d',(260+Math.min(k,8)*70)+'ms')})});document.documentElement.classList.add('rvready')}
-const mark=()=>{const id=slides[cur].id;cnt.textContent=(cur+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===cur?'false':'true'));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
+const mark=()=>{const id=slides[cur].id,nb=document.getElementById('nextb'),end=cur===slides.length-1;nb.textContent=end?'↺':'→';nb.setAttribute('aria-label',end?'Back to the start':'Next slide');nb.classList.toggle('reset',end);cnt.textContent=(cur+1)+' / '+slides.length;tabs.classList.toggle('on',CON.includes(id));tabs.querySelectorAll('a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));slides.forEach((s,k)=>s.setAttribute('aria-hidden',k===cur?'false':'true'));if(location.hash!=='#'+id){try{history.replaceState(null,'','#'+id)}catch(e){}}};
 /* the curtain: a Rödbeta panel with curved edges, led by a sliver of Slott, carries the next slide's name across */
 const CP='M16 0C2 22 2 78 16 100H186C198 78 198 22 186 0Z';
 const ctn=h('div','curtain',`<div class="ly sl"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ly rb"><svg viewBox="0 0 200 100" preserveAspectRatio="none"><path d="${CP}"/></svg></div><div class="ct"><small></small><b></b></div>`);ctn.setAttribute('aria-hidden','true');document.body.appendChild(ctn);
@@ -666,7 +667,7 @@ const D=2400;anims=[lySl.animate(kf,{duration:D,fill:'both'}),lyRb.animate(kf,{d
 pending=i;let done=false;const swap=()=>{if(done)return;done=true;show(pending)};
 const chk=()=>{if(done)return;const m=new DOMMatrixReadOnly(getComputedStyle(lyRb).transform).m41;if(m<=-.18*vw&&m>=-.82*vw){swap();return}swapRaf=requestAnimationFrame(chk)};swapRaf=requestAnimationFrame(chk);
 anims[1].onfinish=()=>{swap();cancelAnimationFrame(swapRaf);pending=null;ctn.classList.remove('on');anims.forEach(a=>a.cancel())}};
-document.getElementById('prevb').addEventListener('click',()=>go(cur-1));document.getElementById('nextb').addEventListener('click',()=>go(cur+1));
+document.getElementById('prevb').addEventListener('click',()=>go(cur-1));document.getElementById('nextb').addEventListener('click',()=>go(cur===slides.length-1?0:cur+1));
 document.addEventListener('keydown',e=>{if(e.target.closest('button,input,a'))if(e.key===' '||e.key==='Enter')return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();go(cur+1)}if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();go(cur-1)}if(e.key==='Home'){e.preventDefault();go(0)}if(e.key==='End'){e.preventDefault();go(slides.length-1)}});
 /* trackpad and wheel: one gesture, one slide */
 let wl=0,acc=0;deck.addEventListener('wheel',e=>{const s=slides[cur],dx=e.deltaX,dy=e.deltaY,horiz=Math.abs(dx)>Math.abs(dy);if(!horiz&&s.scrollHeight>s.clientHeight+2)return;if(e.target.closest('.art'))return;e.preventDefault();const n=performance.now();if(n-wl<900){return}acc+=horiz?dx:dy;if(Math.abs(acc)>40){go(cur+(acc>0?1:-1));acc=0;wl=n}},{passive:false});
